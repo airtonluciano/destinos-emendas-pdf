@@ -92,6 +92,7 @@ el.fileInput.addEventListener('change', async (event) => {
   // Limpar estados anteriores
   state.addedDestinations = {};
   state.replacements = [];
+  el.lastEmendaInput.value = '0';
   pdfViewer.clearAllMarkers();
   updateDestinationsUI();
 
@@ -259,21 +260,14 @@ el.menuAddSubemenda.addEventListener('click', (event) => {
   
   if (hasSelection) {
     const selectedText = state.activeSelection.text;
-    el.subemendaOriginalGroup.style.display = 'block';
+    el.subemendaOriginalGroup.style.display = 'flex';
     el.subemendaOriginalPreview.textContent = selectedText;
-    el.subemendaReplaceGroup.style.display = 'block';
-    
-    // Tentar encontrar sigla original no texto selecionado usando traços diversos (Unicode/ASCII)
-    let siglaOriginal = commission;
-    const match = selectedText.match(/[\u2013\u2014-]\s*([a-zA-Z0-9_]+)/);
-    if (match) {
-      siglaOriginal = match[1].toUpperCase();
-    }
+    el.subemendaReplaceGroup.style.display = 'flex';
     
     const updateSubemendaText = () => {
       const s = el.subemendaSubNum.value;
       const e = el.subemendaEmendaNum.value;
-      el.subemendaNewTitleInput.value = `SUBEMENDA Nº ${s} - ${commission} À EMENDA Nº ${e} [${siglaOriginal}]`;
+      el.subemendaNewTitleInput.value = `SUBEMENDA Nº ${s} - ${commission} À EMENDA Nº ${e}`;
     };
     
     el.subemendaEmendaNum.oninput = updateSubemendaText;
@@ -303,20 +297,24 @@ el.menuReplaceText.addEventListener('click', (event) => {
   const commission = el.commissionInput.value.toUpperCase().trim() || 'CMA';
   const nextNum = parseInt(el.lastEmendaInput.value) + 1;
   
-  // Tentar capturar sigla original no texto selecionado
-  let sigla = commission;
-  const match = selectedText.match(/[\u2013\u2014-]\s*([a-zA-Z0-9_]+)/);
-  if (match) {
-    sigla = match[1].toUpperCase();
-  }
+  el.newTitleInput.value = `EMENDA Nº ${nextNum} - ${commission}`;
   
-  el.newTitleInput.value = `EMENDA Nº ${nextNum} - ${sigla}`;
+  const noneRadio = document.querySelector('input[name="titleSuffix"][value=""]');
+  if (noneRadio) noneRadio.checked = true;
   
   // Abrir modal dialog nativo com light-dismiss
   el.replaceModal.showModal();
 });
 
 // --- DIALOG MODAL DE SUBSTITUIÇÃO ---
+
+document.querySelectorAll('input[name="titleSuffix"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    let currentText = el.newTitleInput.value;
+    currentText = currentText.replace(' (SUBSTITUTIVO)', '').replace(' (DE REDAÇÃO)', '');
+    el.newTitleInput.value = currentText + e.target.value;
+  });
+});
 
 // Processar formulário de substituição de texto da Emenda
 el.replaceForm.addEventListener('submit', (event) => {
@@ -330,13 +328,10 @@ el.replaceForm.addEventListener('submit', (event) => {
   const { pageIndex, rect, text: originalText } = state.activeSelection;
 
   // Calcular o nome do destino antes de registrar a substituição para vinculá-los
-  let destName = null;
-  if (el.chkCreateDest.checked) {
-    const currentNextNum = parseInt(el.lastEmendaInput.value) + 1;
-    const numMatch = newTitle.match(/(?:Nº|nº|NO|No|N|EMENDA)\s*(\d+)/i);
-    const emendaNum = numMatch ? parseInt(numMatch[1]) : currentNextNum;
-    destName = `Emenda${emendaNum}`;
-  }
+  const currentNextNum = parseInt(el.lastEmendaInput.value) + 1;
+  const numMatch = newTitle.match(/(?:Nº|nº|NO|No|N|EMENDA)\s*(\d+)/i);
+  const emendaNum = numMatch ? parseInt(numMatch[1]) : currentNextNum;
+  const destName = `Emenda${emendaNum}`;
 
   // Registrar ação de substituição física no PDF, já vinculada ao destino
   state.replacements.push({
@@ -682,4 +677,13 @@ window.addEventListener('DOMContentLoaded', () => {
     if (el.helpModal) el.helpModal.showModal();
     localStorage.setItem('destinos_pdf_help_seen', 'true');
   }
+
+  // Persistir sigla da comissão
+  const savedCommission = localStorage.getItem('destinos_pdf_commission');
+  if (savedCommission) {
+    el.commissionInput.value = savedCommission;
+  }
+  el.commissionInput.addEventListener('input', () => {
+    localStorage.setItem('destinos_pdf_commission', el.commissionInput.value);
+  });
 });

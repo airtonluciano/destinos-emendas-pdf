@@ -191,9 +191,16 @@
             <input type="text" id="newTitleInput" required autocomplete="off" placeholder="Ex: EMENDA Nº 3 - CMA">
           </div>
           
-          <div class="checkbox-group">
-            <input type="checkbox" id="chkCreateDest" checked>
-            <label for="chkCreateDest">Criar automaticamente Destino Nomeado para esta emenda</label>
+          <div class="radio-group" style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <label style="display: flex; align-items: center; gap: 5px;">
+              <input type="radio" name="titleSuffix" value="" checked> Nenhum
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px;">
+              <input type="radio" name="titleSuffix" value=" (SUBSTITUTIVO)"> (SUBSTITUTIVO)
+            </label>
+            <label style="display: flex; align-items: center; gap: 5px;">
+              <input type="radio" name="titleSuffix" value=" (DE REDAÇÃO)"> (DE REDAÇÃO)
+            </label>
           </div>
         </div>
         
@@ -221,17 +228,17 @@
           
           <div class="form-row" style="display: flex; gap: 16px;">
             <div class="input-group" style="flex: 1;">
-              <label for="subemendaEmendaNum">Número da Emenda:</label>
-              <input type="number" id="subemendaEmendaNum" required min="1" value="3">
-            </div>
-            <div class="input-group" style="flex: 1;">
               <label for="subemendaSubNum">Número da Subemenda:</label>
               <input type="number" id="subemendaSubNum" required min="1" value="1">
+            </div>
+            <div class="input-group" style="flex: 1;">
+              <label for="subemendaEmendaNum">Número da Emenda:</label>
+              <input type="number" id="subemendaEmendaNum" required min="1" value="3">
             </div>
           </div>
           
           <div id="subemendaReplaceGroup" class="input-group" style="display: none;">
-            <label for="subemendaNewTitleInput">Texto de Substituição:</label>
+            <label for="subemendaNewTitleInput">Novo título para a subemenda:</label>
             <input type="text" id="subemendaNewTitleInput" autocomplete="off" placeholder="SUBEMENDA Nº ...">
           </div>
         </div>

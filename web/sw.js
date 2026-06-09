@@ -1,4 +1,4 @@
-const CACHE_NAME = 'destinos-pdf-v16';
+const CACHE_NAME = 'destinos-pdf-v21';
 const ASSETS = [
   './',
   './index.html',
