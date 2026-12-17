@@ -4,6 +4,10 @@
 
 import { PdfViewer } from './pdf_viewer.js';
 import { executePdfModifications } from './pdf_processor.js';
+import { initAnalytics } from './analytics.js';
+
+// Inicializar Google Analytics 4 (GA4)
+initAnalytics();
 
 // --- ESTADO GLOBAL DO APLICATIVO ---
 const state = {

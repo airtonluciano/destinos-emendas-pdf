@@ -1,9 +1,10 @@
-const CACHE_NAME = 'destinos-pdf-v21';
+const CACHE_NAME = 'destinos-pdf-v22';
 const ASSETS = [
   './',
   './index.html',
   './index.css',
   './js/app.js',
+  './js/analytics.js',
   './js/pdf_viewer.js',
   './js/pdf_processor.js',
   './manifest.json',
@@ -42,6 +43,17 @@ self.addEventListener('activate', (event) => {
 
 // Fetch: Serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
+  // Não interceptar requisições não-GET nem chamadas de telemetria (GA4)
+  if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (
+    reqUrl.hostname.endsWith('google-analytics.com') ||
+    reqUrl.hostname.endsWith('analytics.google.com') ||
+    reqUrl.hostname === 'www.googletagmanager.com'
+  ) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
